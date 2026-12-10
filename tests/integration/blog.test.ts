@@ -22,6 +22,13 @@ describe("blog markdown", () => {
     expect(html).toContain("<ul><li>a</li><li>b</li></ul>");
     expect(headings[0]).toMatchObject({ id: "price-b-guide-b", level: 2 });
   });
+  it("renders a picture on its own line, only from https or a site path", () => {
+    const { html } = renderMarkdown('Intro\n\n![Shop counter](https://example.com/a.jpg)\n\n![Local](/pics/b.png)\n\n![bad](javascript:alert(1))\n\n![x" onerror="y](https://example.com/c.jpg)');
+    expect(html).toContain('<figure><img src="https://example.com/a.jpg" alt="Shop counter" loading="lazy" decoding="async" /></figure>');
+    expect(html).toContain('src="/pics/b.png"');
+    expect(html).not.toContain('src="javascript');
+    expect(html).not.toContain('onerror="y"');
+  });
   it("makes clean slugs", () => {
     expect(slugify("WhatsApp API — Price in India (2026)!")).toBe("whatsapp-api-price-in-india-2026");
   });

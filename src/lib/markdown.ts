@@ -1,7 +1,7 @@
 /**
  * Small, safe Markdown → HTML for blog posts. All text is HTML-escaped first; only the tags produced here
  * are emitted. Supports: ## / ### headings (with ids), paragraphs, - and 1. lists, > quotes, **bold**,
- * _italic_, `code`, [links](https://… or /path) and --- rules. No raw HTML, no images, no scripts.
+ * _italic_, `code`, [links](https://… or /path), --- rules and a picture on its own line: ![describe it](https://… or /image.jpg). No raw HTML, no scripts.
  */
 
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
@@ -69,6 +69,12 @@ export function renderMarkdown(md: string): { html: string; headings: Heading[] 
       used.add(id);
       headings.push({ id, text, level });
       out.push(`<h${level} id="${id}">${inline(text)}</h${level}>`);
+      continue;
+    }
+    const img = /^!\[([^\]]*)\]\((https:\/\/[^\s)]+|\/[^\s/)][^\s)]*)\)$/.exec(line.trim());
+    if (img) {
+      flushAll();
+      out.push(`<figure><img src="${esc(img[2])}" alt="${esc(img[1])}" loading="lazy" decoding="async" /></figure>`);
       continue;
     }
     if (/^---+$/.test(line.trim())) {

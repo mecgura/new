@@ -73,6 +73,11 @@ export default async function BlogPost({ params }: Props) {
         <nav aria-label="Breadcrumb" className="wa-muted text-small"><Link href="/" className="hover:underline">Home</Link> › <Link href="/blog" className="hover:underline">Blog</Link></nav>
         <h1 className="mt-3 font-display text-3xl font-bold leading-tight sm:text-4xl">{p.title}</h1>
         <p className="wa-muted mt-3 text-small">{p.author} · {p.publishedAt ? <time dateTime={p.publishedAt.toISOString()}>{dateFmt.format(p.publishedAt)}</time> : null} · {readingMinutes(p.body)} min read</p>
+        {p.coverUrl ? (
+          // Plain img: the cover link can point to any https host the editor pastes.
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={p.coverUrl} alt={p.title} className="mt-6 aspect-[16/9] w-full rounded-xl border border-[var(--wa-line)] object-cover" />
+        ) : null}
         {headings.filter((h) => h.level === 2).length >= 3 ? (
           <nav aria-label="On this page" className="wa-card mt-6 p-4 text-small">
             <p className="font-semibold">On this page</p>

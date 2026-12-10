@@ -11,7 +11,7 @@ type Row = { id: string; slug: string; title: string; excerpt: string; status: s
 type Post = { id?: string; slug: string; title: string; excerpt: string; body: string; tags: string; author: string; coverUrl: string; status: "draft" | "published" };
 const EMPTY: Post = { slug: "", title: "", excerpt: "", body: "", tags: "", author: "MECGURA Team", coverUrl: "", status: "draft" };
 
-const HELP = "## Heading · ### Sub-heading · **bold** · _italic_ · - list · 1. list · > quote · [link](https://…) · ---";
+const HELP = "## Heading · ### Sub-heading · **bold** · _italic_ · - list · 1. list · > quote · [link](https://…) · ![describe picture](https://…/photo.jpg) on its own line · ---";
 
 /** Admin → Blog: write SEO articles for mecgura.tech/blog. */
 export function BlogAdmin() {
@@ -50,9 +50,11 @@ export function BlogAdmin() {
       return toast(Object.values(r.details ?? {})[0]?.[0] ?? r.error, "error");
     }
     setErrors({});
-    setEdit(r.data.post);
-    toast(status === "published" ? "Published — it's live on the blog" : "Draft saved");
+    toast(status === "published" ? "Published, it's live on the blog" : "Draft saved");
     void load();
+    // After publishing go straight back to the list, where "New post" is one tap away.
+    if (status === "published") return setEdit(null);
+    setEdit(r.data.post);
   }
   async function remove() {
     if (!edit?.id || !window.confirm("Delete this post? Its link will stop working.")) return;
@@ -74,7 +76,7 @@ export function BlogAdmin() {
           description={edit.status === "published" ? `Live at /blog/${edit.slug}` : "Draft — not visible on the site yet."}
           actions={
             <div className="flex flex-wrap gap-2">
-              <Button variant="ghost" onClick={() => setEdit(null)}>Back</Button>
+              <Button variant="ghost" onClick={() => setEdit(null)}>Back to all posts</Button>
               {edit.id ? <Button variant="ghost" onClick={() => void remove()} aria-label="Delete post"><Trash2 aria-hidden="true" /></Button> : null}
               {edit.status === "published" && edit.slug ? <a href={`/blog/${edit.slug}`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 px-3 text-small text-app-muted hover:text-app-text"><ExternalLink className="size-4" aria-hidden="true" /> View</a> : null}
               <Button variant="secondary" loading={busy} onClick={() => void save("draft")}><Save aria-hidden="true" /> {edit.status === "published" ? "Unpublish & save" : "Save draft"}</Button>
@@ -129,9 +131,13 @@ export function BlogAdmin() {
                 <Field id="b-author" label="Author" error={errors.author}>
                   <Input value={edit.author} maxLength={60} onChange={(e) => set({ author: e.target.value })} />
                 </Field>
-                <Field id="b-cover" label="Cover image link (optional)" hint="https://… or /image.jpg — used when the post is shared." error={errors.coverUrl}>
+                <Field id="b-cover" label="Cover image link (optional)" hint="Direct image link (https://… .jpg/.png/.webp or /image.jpg). It shows on the post, the blog list and when shared. A Google Drive, Instagram or page link won't work." error={errors.coverUrl}>
                   <Input value={edit.coverUrl} maxLength={500} onChange={(e) => set({ coverUrl: e.target.value })} />
                 </Field>
+                {edit.coverUrl ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={edit.coverUrl} alt="Cover preview" className="aspect-[16/9] w-full rounded-lg border border-app-border object-cover" />
+                ) : null}
               </CardBody>
             </Card>
             <Alert tone="info" title="What helps ranking">

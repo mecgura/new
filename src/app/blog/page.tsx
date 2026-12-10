@@ -30,6 +30,10 @@ export default async function BlogIndex() {
           <ul className="mt-10 grid gap-5 md:grid-cols-2">
             {posts.map((p) => (
               <li key={p.id} className="wa-card flex flex-col p-6">
+                {p.coverUrl ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={p.coverUrl} alt="" loading="lazy" className="mb-4 aspect-[16/9] w-full rounded-lg object-cover" />
+                ) : null}
                 <p className="wa-muted text-caption">{p.publishedAt ? dateFmt.format(p.publishedAt) : ""} · {readingMinutes(p.body)} min read</p>
                 <h2 className="mt-2 text-lg font-bold leading-snug"><Link href={`/blog/${p.slug}`} className="hover:underline">{p.title}</Link></h2>
                 <p className="wa-muted mt-2 flex-1 text-small">{p.excerpt}</p>
