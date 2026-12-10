@@ -87,7 +87,7 @@ export function IndustryHero({ slides, whatsapp, signedIn, appHref }: { slides: 
     >
       <div>
         <p className="wa-pill">
-          <BadgeCheck className="size-3.5" aria-hidden="true" /> Official WhatsApp Business API · set up by our team
+          <BadgeCheck className="size-3.5" aria-hidden="true" /> Done for you: setup, ads and automation by our team
         </p>
 
         <div aria-live={running ? "off" : "polite"} aria-atomic="true">

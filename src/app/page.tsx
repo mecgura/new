@@ -54,22 +54,22 @@ const STEPS = [
 ];
 
 const WHY = [
-  { icon: BadgeCheck, title: "Setup asi karde ha", text: "Number jodna, templates te automation, sab MECGURA di team karti hai. Tusi apne business te dhyan deo." },
-  { icon: Check, title: "Saaf pricing", text: "Plan di fees rupees ch pehla dasi jandi hai. Meta di WhatsApp charges Meta de rate naal alag bill hundiyan ne." },
-  { icon: Phone, title: "Punjabi te Hinglish ch support", text: "Sade naal apni bhasha ch gall karo, WhatsApp, call jaan message te." },
-  { icon: Megaphone, title: "Ads te WhatsApp ik jagah", text: "Click-to-WhatsApp ad chalao te ohdi leads nu automation naal turant reply milda hai." },
+  { icon: BadgeCheck, title: "We do the setup", text: "Connecting your number, templates and automation: our team handles all of it. You focus on your business." },
+  { icon: Check, title: "Clear pricing", text: "Our plan fee is quoted upfront in rupees. Meta's WhatsApp charges follow Meta's rate card and are billed separately." },
+  { icon: Phone, title: "Support in Punjabi, Hindi and English", text: "Talk to us in your own language, on WhatsApp, a call or a message." },
+  { icon: Megaphone, title: "Ads and WhatsApp in one place", text: "Run Click-to-WhatsApp ads and every lead gets an instant reply from automation." },
 ];
 
 const FAQ = [
-  { q: "Setup kaun karda hai? Mainu kujh aanda nahi.", a: "Setup asi karde ha. Tuhada workspace, WhatsApp number, templates te consent process, sab MECGURA di team sambhaldi hai. Tuhanu sirf apne business di jaankari deni hai." },
-  { q: "Setup ch kinna time lagda hai?", a: "Number jodna te templates di approval Meta de hath ch hai. Aam taur te kuch ghante ton kuch din lagde ne. Asi har step te tuhanu dasde rehnde ha." },
-  { q: "Meta di WhatsApp charges kaun bharda hai, te kinniyan hundiyan ne?", a: "Meta apni message charges apne rate card anusar bill karda hai (message di category te desh te nirbhar). MECGURA da plan platform te service layi alag hai. Plan te charges pehla saaf dasse jande ne, koi chhupi fees nahi." },
-  { q: "Kya ads vi chalaunde ho?", a: "Haan. Click-to-WhatsApp ads banaye te chalaye jande ne, te ad di leads seedhi WhatsApp ch aundiyan ne, jithe automation ohna nu reply dinda hai. Ad da kharcha tuhade Meta ad account ton hunda hai." },
-  { q: "Mere customers nu spam toh nahi jayega?", a: "Nahi. Sirf ohna customers nu message jaanda hai jinha ne ijazat ditti hai. STOP likhan wale customer nu apne aap band kar ditta janda hai." },
-  { q: "Kya mainu nawa phone number chahida?", a: "Aam taur te oh number chahida jo regular WhatsApp app te na chalda hove. Je tusi pehla WhatsApp Business app vartde ho, tan asi check karde ha ki Meta tuhade number layi ki allow karda hai." },
-  { q: "Kya main khud sign up kar sakda haan?", a: "Accounts MECGURA khud banaunda hai, taan jo tuhada number, templates te consent sahi tarike nal set hon. Sanu WhatsApp te message karo, asi set kar dinde ha." },
-  { q: "Demo free hai?", a: "Haan, free demo hai. Upar Book a free demo te form bharo, jaan WhatsApp te message karo." },
-  { q: "Mera data kithe hai?", a: "Tuhade private workspace ch. Ki store hunda hai te delete kiven karvana hai, Privacy Policy ch likhya hai." },
+  { q: "Who does the setup? I don't know the technical side.", a: "We do. Your workspace, WhatsApp number, templates and consent process are all handled by the MECGURA team. You only share your business details." },
+  { q: "How long does setup take?", a: "Connecting the number and getting templates approved depends on Meta. It usually takes a few hours to a few days, and we keep you updated at every step." },
+  { q: "Who pays Meta's WhatsApp charges, and how much are they?", a: "Meta bills its message charges at its own rate card (depending on message category and country). MECGURA's plan covers the platform and our service separately. Plan and charges are explained upfront, with no hidden fees." },
+  { q: "Do you run ads too?", a: "Yes. We create and run Click-to-WhatsApp ads, and the leads land straight in WhatsApp where automation replies to them. The ad spend is paid from your own Meta ad account." },
+  { q: "Will my customers get spam?", a: "No. Messages only go to customers who have given permission, and anyone who replies STOP is opted out automatically." },
+  { q: "Do I need a new phone number?", a: "Usually you need a number that isn't running on the regular WhatsApp app. If you already use the WhatsApp Business app, we check what Meta allows for your number." },
+  { q: "Can I sign up myself?", a: "MECGURA creates accounts so your number, templates and consent are set up correctly. Message us on WhatsApp and we'll set you up." },
+  { q: "Is the demo free?", a: "Yes. Tap Book a free demo above and fill the form, or message us on WhatsApp." },
+  { q: "Where is my data stored?", a: "In your private workspace. What is stored and how to delete it is explained in our Privacy Policy." },
 ];
 
 async function loadTaxPercent() {
@@ -163,7 +163,7 @@ export default async function Landing({ searchParams }: { searchParams: Promise<
         <DemoQr whatsapp={whatsappDigits} />
 
         <section aria-labelledby="why-title" className="mx-auto max-w-6xl px-4 pt-12">
-          <h2 id="why-title" data-reveal className="text-center font-display text-2xl font-bold sm:text-3xl">Sanu kyu chuno?</h2>
+          <h2 id="why-title" data-reveal className="text-center font-display text-2xl font-bold sm:text-3xl">Why choose MECGURA?</h2>
           <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {WHY.map((w, i) => (
               <div key={w.title} data-reveal style={{ "--d": `${i * 0.06}s` } as React.CSSProperties} className="wa-card p-5">
