@@ -91,7 +91,7 @@ export function IndustryHero({ slides, whatsapp, signedIn, appHref }: { slides: 
         </p>
 
         <div aria-live={running ? "off" : "polite"} aria-atomic="true">
-          <p key={`c-${slide.id}`} className="hero-in mt-6 inline-flex items-center gap-2 rounded-full bg-[#0f5132]/10 px-3 py-1 text-sm font-semibold text-[#0f5132]">
+          <p key={`c-${slide.id}`} className="hero-in mt-6 inline-flex items-center gap-2 rounded-md bg-[#173a2d]/10 px-3 py-1 text-sm font-semibold text-[#0f5132]">
             <Icon className="size-4" /> {slide.category}
           </p>
           <h1 className="mt-4 min-h-[3.3em] font-display text-[2.35rem] font-bold leading-[1.1] text-[#10231a] sm:min-h-[2.25em] sm:text-5xl lg:min-h-[3.3em] lg:text-[3.5rem]">
@@ -151,7 +151,7 @@ export function IndustryHero({ slides, whatsapp, signedIn, appHref }: { slides: 
 
       {/* Photo + conversation */}
       <div className="relative mx-auto w-full max-w-[26rem] pb-28 sm:pb-24 lg:mr-0">
-        <div className="relative aspect-[4/5] overflow-hidden rounded-[2rem] bg-[#0f5132] shadow-[0_30px_60px_-25px_rgba(15,81,50,0.55)]">
+        <div className="relative aspect-[4/5] overflow-hidden rounded-xl bg-[#173a2d] ring-1 ring-black/10">
           {slides.map((s, i) => {
             if (!seen.has(i) && i !== index) return null;
             const SIcon = ICONS[s.id] ?? Store;
@@ -173,13 +173,13 @@ export function IndustryHero({ slides, whatsapp, signedIn, appHref }: { slides: 
               </div>
             );
           })}
-          <p key={`tag-${slide.id}`} className="hero-in absolute left-4 top-4 inline-flex items-center gap-1.5 rounded-full bg-white/90 px-3 py-1 text-xs font-semibold text-[#10231a] shadow backdrop-blur">
+          <p key={`tag-${slide.id}`} className="hero-in absolute left-4 top-4 inline-flex items-center gap-1.5 rounded-md bg-white px-3 py-1 text-xs font-semibold text-[#10231a]">
             <Icon className="size-3.5 text-[#128c4a]" /> {slide.business}
           </p>
         </div>
 
         {visible >= slide.chat.length ? (
-          <div key={`out-${slide.id}`} className="hero-pop absolute left-3 top-14 z-10 flex max-w-[14rem] items-center gap-2.5 rounded-2xl border border-white/10 bg-[#0b3d26]/90 p-2.5 pr-3.5 text-white shadow-xl backdrop-blur sm:left-auto sm:-right-4 sm:top-16" aria-hidden="true">
+          <div key={`out-${slide.id}`} className="hero-pop absolute left-3 top-14 z-10 flex max-w-[14rem] items-center gap-2.5 rounded-xl border border-white/10 bg-[#0b3d26] p-2.5 pr-3.5 text-white shadow-lg sm:left-auto sm:-right-4 sm:top-16" aria-hidden="true">
             <span className="grid size-8 shrink-0 place-items-center rounded-full bg-[#25d366] text-[#063b22]">
               <BellRing className="size-4" />
             </span>
@@ -190,7 +190,7 @@ export function IndustryHero({ slides, whatsapp, signedIn, appHref }: { slides: 
             </span>
           </div>
         ) : null}
-        <div className="absolute -bottom-2 left-1/2 w-[92%] -translate-x-1/2 overflow-hidden rounded-2xl border border-black/5 bg-[#efeae2] shadow-2xl sm:-left-10 sm:w-[21rem] sm:translate-x-0 lg:-left-16" aria-hidden="true">
+        <div className="absolute -bottom-2 left-1/2 w-[92%] -translate-x-1/2 overflow-hidden rounded-xl border border-black/10 bg-[#efeae2] shadow-lg sm:-left-10 sm:w-[21rem] sm:translate-x-0 lg:-left-16" aria-hidden="true">
           <div className="flex items-center gap-2.5 bg-[#075e54] px-3.5 py-2.5 text-white">
             <span className="grid size-8 place-items-center rounded-full bg-white/15 text-sm font-bold">{slide.business[0]}</span>
             <div className="min-w-0">
