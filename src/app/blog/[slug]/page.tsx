@@ -13,6 +13,12 @@ export const revalidate = 300;
 
 type Props = { params: Promise<{ slug: string }> };
 
+/** Blog posts that cover the same question as a full guide page. Google is told the guide is the main version. */
+const MAIN_GUIDE: Record<string, { path: string; label: string }> = {
+  "whatsapp-business-app-vs-api": { path: "/guides/whatsapp-business-app-vs-api", label: "WhatsApp Business App vs API: the full guide" },
+  "whatsapp-business-api-pricing-india": { path: "/guides/whatsapp-business-api-price-india", label: "WhatsApp Business API price in India: the full guide" },
+};
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const p = await getPublished((await params).slug).catch(() => null);
   if (!p) return { title: "Article not found", robots: { index: false } };
@@ -20,7 +26,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: p.title,
     description: p.excerpt,
-    alternates: { canonical: `/blog/${p.slug}` },
+    alternates: { canonical: MAIN_GUIDE[p.slug]?.path ?? `/blog/${p.slug}` },
     robots: { index: true, follow: true },
     keywords: tagList(p.tags),
     authors: [{ name: p.author }],
@@ -73,6 +79,9 @@ export default async function BlogPost({ params }: Props) {
         <nav aria-label="Breadcrumb" className="wa-muted text-small"><Link href="/" className="hover:underline">Home</Link> › <Link href="/blog" className="hover:underline">Blog</Link></nav>
         <h1 className="mt-3 font-display text-3xl font-bold leading-tight sm:text-4xl">{p.title}</h1>
         <p className="wa-muted mt-3 text-small">{p.author} · {p.publishedAt ? <time dateTime={p.publishedAt.toISOString()}>{dateFmt.format(p.publishedAt)}</time> : null} · {readingMinutes(p.body)} min read</p>
+        {MAIN_GUIDE[p.slug] ? (
+          <p className="wa-card mt-4 p-4 text-small">Looking for the complete, regularly updated version? Read <Link href={MAIN_GUIDE[p.slug].path} className="font-semibold underline">{MAIN_GUIDE[p.slug].label}</Link>.</p>
+        ) : null}
         {p.coverUrl ? (
           // Plain img: the cover link can point to any https host the editor pastes.
           // eslint-disable-next-line @next/next/no-img-element
