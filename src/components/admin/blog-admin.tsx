@@ -1,7 +1,8 @@
 "use client";
 
 import * as React from "react";
-import { ExternalLink, FileText, Plus, Save, Trash2 } from "lucide-react";
+import { ExternalLink, FileText, ImagePlus, Plus, Save, Trash2 } from "lucide-react";
+import { upload } from "@vercel/blob/client";
 import { Alert, Badge, Button, Card, CardBody, CardHeader, EmptyState, Field, Input, LoadingState, PageHeader, Textarea, useToast } from "@/components/ds";
 import { apiFetch } from "@/lib/client-api";
 import { readingMinutes, renderMarkdown, slugify } from "@/lib/markdown";
@@ -21,6 +22,8 @@ export function BlogAdmin() {
   const [busy, setBusy] = React.useState(false);
   const [errors, setErrors] = React.useState<Record<string, string>>({});
   const [tab, setTab] = React.useState<"write" | "preview">("write");
+  const [uploading, setUploading] = React.useState(false);
+  const fileRef = React.useRef<HTMLInputElement>(null);
 
   const load = React.useCallback(async () => {
     const r = await apiFetch<{ posts: Row[] }>("/api/admin/blog");
@@ -55,6 +58,22 @@ export function BlogAdmin() {
     // After publishing go straight back to the list, where "New post" is one tap away.
     if (status === "published") return setEdit(null);
     setEdit(r.data.post);
+  }
+  async function uploadCover(file: File) {
+    if (!edit) return;
+    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) return toast("Choose a JPG, PNG or WebP photo.", "error");
+    if (file.size > 8 * 1024 * 1024) return toast("That photo is over 8 MB. Choose a smaller one.", "error");
+    setUploading(true);
+    try {
+      const b = await upload(`blog/${file.name.replace(/[^\w.-]+/g, "_").slice(-60)}`, file, { access: "public", handleUploadUrl: "/api/admin/blog/cover", contentType: file.type });
+      setEdit((cur) => (cur ? { ...cur, coverUrl: b.url } : cur));
+      toast("Photo uploaded. Publish or save the post to keep it.");
+    } catch (e) {
+      toast(e instanceof Error ? e.message.slice(0, 160) : "Upload failed.", "error");
+    } finally {
+      setUploading(false);
+      if (fileRef.current) fileRef.current.value = "";
+    }
   }
   async function remove() {
     if (!edit?.id || !window.confirm("Delete this post? Its link will stop working.")) return;
@@ -131,6 +150,11 @@ export function BlogAdmin() {
                 <Field id="b-author" label="Author" error={errors.author}>
                   <Input value={edit.author} maxLength={60} onChange={(e) => set({ author: e.target.value })} />
                 </Field>
+                <div>
+                  <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" aria-label="Choose cover photo" onChange={(e) => { const f = e.target.files?.[0]; if (f) void uploadCover(f); }} />
+                  <Button type="button" variant="secondary" loading={uploading} onClick={() => fileRef.current?.click()}><ImagePlus aria-hidden="true" /> Upload cover photo</Button>
+                  <p className="mt-1 text-caption text-app-subtle">JPG, PNG or WebP, up to 8 MB. Or paste a link below.</p>
+                </div>
                 <Field id="b-cover" label="Cover image link (optional)" hint="Direct image link (https://… .jpg/.png/.webp or /image.jpg). It shows on the post, the blog list and when shared. A Google Drive, Instagram or page link won't work." error={errors.coverUrl}>
                   <Input value={edit.coverUrl} maxLength={500} onChange={(e) => set({ coverUrl: e.target.value })} />
                 </Field>
