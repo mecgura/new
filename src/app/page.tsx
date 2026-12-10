@@ -22,6 +22,8 @@ import { FestivalPromoBar, FestivalPromoPopup, FestivePriceTag, type PublicPromo
 import { FestivalCalendar } from "@/components/festival/festival-calendar";
 import { FloatingChat } from "@/components/home/floating-chat";
 import { ScrollReveal } from "@/components/home/scroll-reveal";
+import { SiteLook } from "@/components/site/site-look";
+import { HeaderMenu } from "@/components/site/header-menu";
 import { getBillingSettings } from "@/services/billing/settings";
 import { listPublished } from "@/services/site/blog";
 
@@ -114,7 +116,7 @@ export default async function Landing({ searchParams }: { searchParams: Promise<
   const signedIn = Boolean(session?.user);
   const appHref = signedIn ? "/dashboard" : "/login";
   return (
-    <div className="wa-root min-h-dvh overflow-x-hidden" data-festival-theme={promo && promo.theme !== "none" ? promo.theme : undefined}>
+    <div className="wa-root min-h-dvh overflow-x-clip" data-festival-theme={promo && promo.theme !== "none" ? promo.theme : undefined}>
       <script
         type="application/ld+json"
         // Built from our own config; "<" escaped so nothing can close the script tag.
@@ -125,6 +127,7 @@ export default async function Landing({ searchParams }: { searchParams: Promise<
           ]).replace(/</g, "\\u003c"),
         }}
       />
+      <SiteLook />
       <ScrollReveal />
       <SiteTracker />
       <SiteAnalytics />
@@ -146,6 +149,10 @@ export default async function Landing({ searchParams }: { searchParams: Promise<
             <Link href="/tools" className="wa-muted hidden px-3 py-2 text-small font-semibold hover:text-[var(--wa-ink)] md:inline">Free tools</Link>
             <a href="#contact" className="wa-muted hidden px-3 py-2 text-small font-semibold hover:text-[var(--wa-ink)] md:inline">Contact</a>
             <Link href={appHref} className="wa-btn !min-h-10 !px-5 text-small">{signedIn ? "Open workspace" : "Sign in"}</Link>
+            <HeaderMenu
+              links={[{ href: "#services", label: "Services" }, { href: "#channels", label: "Channels" }, ...(plans.length ? [{ href: "#pricing", label: "Pricing" }] : []), { href: "/blog", label: "Blog" }, { href: "/tools", label: "Free tools" }, { href: "#contact", label: "Contact" }]}
+              cta={{ href: "/demo", label: "Book a free demo" }}
+            />
           </nav>
         </div>
       </header>

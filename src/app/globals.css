@@ -525,3 +525,35 @@ html[data-inbox-focus="1"] .app-sidebar { display: none !important; }
 }
 .blog-prose figure { margin: 1.6em 0; }
 .blog-prose img { display: block; width: 100%; height: auto; border-radius: 0.6rem; border: 1px solid var(--wa-line); }
+
+/* =====================================================================
+   SITE LOOK (Admin → Website → Look and feel): background photo or video, colour shift, mouse glow, scroll bar.
+   Everything here is skipped when the visitor's device asks for reduced motion (the script never adds the classes).
+   ===================================================================== */
+@property --fx-h { syntax: "<angle>"; inherits: true; initial-value: 150deg; }
+@property --fx-b { syntax: "<angle>"; inherits: true; initial-value: 158deg; }
+.wa-root { isolation: isolate; }
+.fx-bg { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; background: var(--wa-bg); }
+.fx-bg img, .fx-bg video { width: 100%; height: 100%; object-fit: cover; display: block; }
+.fx-veil { position: absolute; inset: 0; background: var(--wa-bg); }
+.fx-glow {
+  position: fixed; left: 0; top: 0; z-index: -1; width: 440px; height: 440px;
+  pointer-events: none; opacity: 0; transition: opacity 0.4s ease; will-change: transform;
+  background: radial-gradient(closest-side, hsl(var(--fx-h) 85% 58% / 0.3), hsl(calc(var(--fx-h) + 70deg) 85% 60% / 0.12) 50%, transparent 100%);
+}
+.fx-progress {
+  position: fixed; left: 0; top: 0; z-index: 70; width: 100%; height: 3px; pointer-events: none;
+  transform: scaleX(0); transform-origin: 0 50%;
+  background: linear-gradient(90deg, hsl(var(--fx-h) 80% 45%), hsl(calc(var(--fx-h) + 70deg) 85% 55%));
+}
+.wa-root.fx-mouse .wa-card:hover {
+  background-image: radial-gradient(260px circle at var(--mx, 50%) var(--my, 50%), hsl(var(--fx-h) 85% 60% / 0.16), transparent 70%);
+}
+@keyframes fx-hue { to { --fx-h: 510deg; } }
+@keyframes fx-brand { 0%, 100% { --fx-b: 158deg; } 50% { --fx-b: 205deg; } }
+.wa-root.fx-shift { animation: fx-hue 30s linear infinite, fx-brand 24s ease-in-out infinite; }
+.wa-root.fx-shift:not([data-festival-theme]) .wa-band { background: hsl(var(--fx-b) 46% 17%); }
+.wa-root.fx-shift:not([data-festival-theme]) .wa-btn:not(.wa-btn-ghost) { background: hsl(var(--fx-b) 42% 27%); }
+.wa-root.fx-shift:not([data-festival-theme]) .wa-btn:not(.wa-btn-ghost):hover { background: hsl(var(--fx-b) 46% 18%); }
+.wa-root.fx-shift:not([data-festival-theme]) .wa-icon { color: hsl(var(--fx-b) 46% 22%); }
+.site-menu-link { color: var(--wa-ink); }
