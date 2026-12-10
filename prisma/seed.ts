@@ -47,6 +47,7 @@ async function main() {
   await seedBlogStarters();
   await seedBlogStartersHinglish();
   await seedBlogOnePost();
+  await enableOnePostForMecgura();
   await fixHinglishItalics();
   await backfillClientDefaults();
   await grandfatherAiAssistant();
@@ -153,6 +154,24 @@ async function fixHinglishItalics() {
     if (body !== post.body) await db.blogPost.update({ where: { slug }, data: { body } });
   }
   await db.siteSetting.create({ data: { key, value: new Date().toISOString() } });
+}
+
+/**
+ * One time: switch OnePost on for the MECGURA workspace only (matched by exact name or slug "mecgura"). If none or more than one
+ * workspace matches, nothing is changed and the marker is not set. Later deploys never undo an admin's choice.
+ */
+async function enableOnePostForMecgura() {
+  const key = "migration:onepost_mecgura_workspace";
+  if (await db.siteSetting.findUnique({ where: { key } })) return;
+  const all = await db.organization.findMany({ select: { id: true, name: true, slug: true } });
+  const hit = all.filter((o) => o.slug.toLowerCase() === "mecgura" || o.name.trim().toLowerCase() === "mecgura");
+  if (hit.length !== 1) {
+    console.log(`OnePost: ${hit.length} workspace(s) match "MECGURA"; nothing switched on. Enable it in Admin instead.`);
+    return;
+  }
+  await db.organizationService.upsert({ where: { organizationId_service: { organizationId: hit[0].id, service: "ONEPOST" } }, update: { enabled: true }, create: { organizationId: hit[0].id, service: "ONEPOST", enabled: true } });
+  await db.siteSetting.create({ data: { key, value: new Date().toISOString() } });
+  console.log(`OnePost switched on for workspace "${hit[0].name}".`);
 }
 
 /**
