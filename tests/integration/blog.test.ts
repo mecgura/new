@@ -7,6 +7,7 @@ import { renderMarkdown, slugify } from "@/lib/markdown";
 import { getPublished } from "@/services/site/blog";
 import sitemap from "@/app/sitemap";
 import { BLOG_STARTERS } from "../../prisma/blog-starters";
+import { BLOG_STARTERS_AI_SEARCH } from "../../prisma/blog-starters-aisearch";
 
 const words = (n: number) => Array.from({ length: n }, (_, i) => `word${i}`).join(" ");
 
@@ -37,6 +38,21 @@ describe("blog markdown", () => {
       expect(s.body.trim().split(/\s+/).length).toBeGreaterThanOrEqual(400);
       expect(s.excerpt.length).toBeLessThanOrEqual(160);
       expect(renderMarkdown(s.body).html).not.toMatch(/<script|<img|javascript:/);
+    }
+  });
+});
+
+describe("AI search article", () => {
+  it("is long enough, fits the editor limits, links to an existing post and renders without raw HTML", () => {
+    for (const s of BLOG_STARTERS_AI_SEARCH) {
+      expect(s.title.length).toBeLessThanOrEqual(120);
+      expect(s.excerpt.length).toBeLessThanOrEqual(160);
+      expect(s.slug).toMatch(/^[a-z0-9-]{1,80}$/);
+      expect(s.body.trim().split(/\s+/).length).toBeGreaterThanOrEqual(500);
+      const { html, headings } = renderMarkdown(s.body);
+      expect(html).not.toMatch(/<script|<img|javascript:/);
+      expect(headings.filter((h) => h.level === 2).length).toBeGreaterThanOrEqual(5);
+      expect(html).toContain('href="/blog/google-reviews-whatsapp-se-kaise-badhayein"');
     }
   });
 });

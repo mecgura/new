@@ -9,6 +9,7 @@ import { demoWorkflow } from "../src/lib/automations";
 import { BLOG_STARTERS } from "./blog-starters";
 import { BLOG_STARTERS_HINGLISH } from "./blog-starters-hinglish";
 import { BLOG_STARTERS_ONEPOST } from "./blog-starters-onepost";
+import { BLOG_STARTERS_AI_SEARCH } from "./blog-starters-aisearch";
 
 const dbUrl = process.env.DATABASE_URL ?? "file:./dev.db";
 const adapter = dbUrl.startsWith("postgres")
@@ -47,6 +48,7 @@ async function main() {
   await seedBlogStarters();
   await seedBlogStartersHinglish();
   await seedBlogOnePost();
+  await seedBlogAiSearch();
   await enableOnePostForMecgura();
   await fixHinglishItalics();
   await backfillClientDefaults();
@@ -127,6 +129,20 @@ async function seedBlogOnePost() {
   }
   await db.siteSetting.create({ data: { key, value: new Date().toISOString() } });
   console.log(`Published ${added} content/PR blog article(s).`);
+}
+
+/** One time (Dec 2026): the AI search article for local businesses (an existing slug is skipped; admins can edit or delete it). */
+async function seedBlogAiSearch() {
+  const key = "migration:blog_ai_search_2026_12";
+  if (await db.siteSetting.findUnique({ where: { key } })) return;
+  let added = 0;
+  for (const s of BLOG_STARTERS_AI_SEARCH) {
+    if (await db.blogPost.findUnique({ where: { slug: s.slug } })) continue;
+    await db.blogPost.create({ data: { ...s, status: "published", publishedAt: new Date() } });
+    added++;
+  }
+  await db.siteSetting.create({ data: { key, value: new Date().toISOString() } });
+  console.log("Published " + added + " AI search blog article(s).");
 }
 
 /** One time: the Hinglish starter articles (same rules as the English ones: existing slugs are skipped; admins can edit or delete them). */
