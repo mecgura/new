@@ -4,7 +4,7 @@ import { ScoreQuiz } from "@/components/site/score-quiz";
 import { siteConfig } from "@/config/site";
 
 export const metadata: Metadata = {
-  title: "Free business score quiz: how strong is your digital presence? | MECGURA",
+  title: "Free business score quiz: how strong is your digital presence?",
   description: "Answer 8 quick questions about WhatsApp, Google, your website, ads and follow-ups. Get your business score out of 100 and the three things to fix first. Free.",
   alternates: { canonical: "/play/business-score" },
   robots: { index: true, follow: true },

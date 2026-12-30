@@ -4,7 +4,7 @@ import { SpinWheel } from "@/components/site/spin-wheel";
 import { siteConfig } from "@/config/site";
 
 export const metadata: Metadata = {
-  title: "Spin the wheel: win a free marketing service | MECGURA",
+  title: "Spin the wheel: win a free marketing service",
   description: "Spin the wheel and win a free WhatsApp setup check, Google profile check, festival post design or marketing call from MECGURA. One spin per mobile number.",
   alternates: { canonical: "/play/spin-the-wheel" },
   robots: { index: true, follow: true },
