@@ -14,6 +14,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${base}/`, lastModified: now, changeFrequency: "weekly", priority: 1 },
     { url: `${base}/blog`, lastModified: now, changeFrequency: "weekly", priority: 0.8 },
     { url: `${base}/tools`, lastModified: now, changeFrequency: "monthly", priority: 0.8 },
+    { url: `${base}/play/business-score`, lastModified: now, changeFrequency: "monthly", priority: 0.7 },
+    { url: `${base}/play/spin-the-wheel`, lastModified: now, changeFrequency: "monthly", priority: 0.7 },
     { url: `${base}/tools/whatsapp-link-generator`, lastModified: now, changeFrequency: "monthly", priority: 0.8 },
     { url: `${base}/tools/whatsapp-qr-code-generator`, lastModified: now, changeFrequency: "monthly", priority: 0.8 },
     { url: `${base}/tools/whatsapp-template-category-checker`, lastModified: now, changeFrequency: "monthly", priority: 0.8 },

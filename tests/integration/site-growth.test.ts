@@ -3,6 +3,8 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { db } from "@/lib/db";
 import { actAs, json, makeUser, req } from "../helpers";
 import * as leadRoute from "@/app/api/site-lead/route";
+import * as spinRoute from "@/app/api/site-game/spin/route";
+import { WHEEL_PRIZES } from "@/lib/games";
 import * as resultsAdmin from "@/app/api/admin/site-results/route";
 import { getPublishedResults } from "@/services/site/results";
 import { INDUSTRIES, CITIES } from "@/config/seo-pages";
@@ -17,6 +19,64 @@ const phone = () => `9${String(Date.now()).slice(-8)}${n++ % 10}`;
 
 beforeAll(async () => {
   admin = await makeUser({ name: "Admin", role: "SUPER_ADMIN" });
+});
+
+const spin = (body: Record<string, unknown>, ip = "203.0.113.31") => new Request("http://x/api/site-game/spin", { method: "POST", headers: { "content-type": "application/json", "x-forwarded-for": ip }, body: JSON.stringify(body) });
+const PLAYER = { name: "Simran Kaur", business: "Simran Boutique", city: "Patiala", consent: true, company: "" };
+
+describe("spin the wheel", () => {
+  it("picks a prize on the server, saves a game lead, and a second spin shows the same prize", async () => {
+    resetRateLimits();
+    const p = phone();
+    const r1 = await spinRoute.POST(spin({ ...PLAYER, phone: p }));
+    expect(r1.status).toBe(200);
+    const a = (await json(r1)).body as { already: boolean; index: number; prize: { label: string } };
+    expect(a.already).toBe(false);
+    expect(WHEEL_PRIZES[a.index].label).toBe(a.prize.label);
+    const lead = await db.marketingLead.findFirstOrThrow({ where: { phone: `+91${p}` }, include: { activities: true } });
+    expect(lead).toMatchObject({ source: "website_game", name: "Simran Kaur", business: "Simran Boutique" });
+    expect(lead.activities.map((x) => x.text).join(" ")).toContain(a.prize.label);
+    const b = (await json(await spinRoute.POST(spin({ ...PLAYER, phone: p })))).body;
+    expect(b).toMatchObject({ already: true, index: a.index });
+    expect(await db.marketingLeadActivity.count({ where: { leadId: lead.id, kind: "game_spin" } })).toBe(1);
+  });
+
+  it("a client cannot choose the prize, needs consent and a valid number, and a honeypot saves nothing", async () => {
+    resetRateLimits();
+    expect((await spinRoute.POST(spin({ ...PLAYER, phone: phone(), prize: "strategy-call" }))).status).toBe(400);
+    expect((await spinRoute.POST(spin({ ...PLAYER, phone: phone(), consent: false }))).status).toBe(400);
+    expect((await spinRoute.POST(spin({ ...PLAYER, phone: "12" }))).status).toBe(400);
+    const bot = phone();
+    expect((await spinRoute.POST(spin({ ...PLAYER, phone: bot, company: "Spam" }))).status).toBe(200);
+    expect(await db.marketingLead.count({ where: { phone: `+91${bot}` } })).toBe(0);
+  });
+
+  it("is rate limited per visitor", async () => {
+    resetRateLimits();
+    const codes: number[] = [];
+    for (let i = 0; i < 8; i++) codes.push((await spinRoute.POST(spin({ ...PLAYER, phone: phone() }, "198.51.100.90"))).status);
+    expect(codes.slice(0, 6).every((c) => c === 200), codes.join(",")).toBe(true);
+    expect(codes[6]).toBe(429);
+  });
+
+  it("a number that is already a lead keeps its record and still gets a prize", async () => {
+    resetRateLimits();
+    const p = phone();
+    await leadRoute.POST(form({ ...OK, phone: p }));
+    expect((await spinRoute.POST(spin({ ...PLAYER, phone: p }))).status).toBe(200);
+    expect(await db.marketingLead.count({ where: { phone: `+91${p}` } })).toBe(1);
+  });
+});
+
+describe("business score quiz lead", () => {
+  it("saves the score with the lead as a game lead", async () => {
+    resetRateLimits();
+    const p = phone();
+    expect((await leadRoute.POST(form({ kind: "score_quiz", name: "Amit", phone: p, business: "Amit Sweets", result: "Score 38/100. Weak: Replies, Google profile.", consent: true, company: "" }))).status).toBe(201);
+    const lead = await db.marketingLead.findFirstOrThrow({ where: { phone: `+91${p}` }, include: { activities: true } });
+    expect(lead.source).toBe("website_game");
+    expect(lead.activities.map((x) => x.text).join(" ")).toContain("Score 38/100");
+  });
 });
 
 describe("website lead form", () => {

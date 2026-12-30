@@ -14,7 +14,7 @@ const t = (max: number) => z.string().trim().max(max).default("");
 
 export const siteLeadSchema = z
   .object({
-    kind: z.enum(["demo", "template_pack", "referral"]).default("demo"),
+    kind: z.enum(["demo", "template_pack", "referral", "score_quiz"]).default("demo"),
     name: z.string().trim().min(2, "Enter your name").max(80),
     phone: z.string().trim().min(8, "Enter your mobile number").max(20),
     business: t(120),
@@ -25,6 +25,8 @@ export const siteLeadSchema = z
     friendName: t(80),
     friendPhone: t(20),
     page: t(120),
+    /** score_quiz: the visitor's score and weakest areas, e.g. "Score 38/100. Weak: Replies, Google profile" */
+    result: t(300),
     consent: z.literal(true, { error: "Please tick the box so we can contact you" }),
     /** honeypot: real visitors never see or fill it */
     company: t(200),
@@ -46,7 +48,9 @@ export async function submitSiteLead(input: SiteLeadInput, ip: string, req?: Req
   if (referral && !input.friendPhone) throw new ApiError("VALIDATION_ERROR", "Enter the business's mobile number.", { details: { friendPhone: ["Enter their mobile number"] } });
   const note = referral
     ? `Referred by ${input.name} (${input.phone}). ${input.message}`.trim()
-    : input.kind === "template_pack"
+    : input.kind === "score_quiz"
+      ? `Took the business score quiz. ${input.result}${input.message ? ` "${input.message}"` : ""}`
+      : input.kind === "template_pack"
       ? `Downloaded the WhatsApp message template pack.${input.page ? ` Page: ${input.page}.` : ""}`
       : `Wants ${NEED[input.need]}.${input.message ? ` "${input.message}"` : ""}${input.page ? ` Page: ${input.page}.` : ""}`;
   await recordLead(
@@ -55,7 +59,7 @@ export async function submitSiteLead(input: SiteLeadInput, ip: string, req?: Req
       phone,
       business: input.business,
       city: input.city,
-      source: referral ? "referral" : "website_form",
+      source: referral ? "referral" : input.kind === "score_quiz" ? "website_game" : "website_form",
       note: `${note} (Agreed to be contacted.)`,
       medium: input.medium,
       campaign: input.campaign,

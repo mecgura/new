@@ -29,6 +29,12 @@ export default function ToolsHub() {
             </li>
           ))}
         </ul>
+        <h2 className="mt-12 font-display text-2xl font-bold">Free quiz and game</h2>
+        <p className="wa-muted mt-2 max-w-2xl">These two ask for your name and mobile number if you want your result or prize, so we can contact you about it.</p>
+        <ul className="mt-5 grid gap-5 md:grid-cols-3">
+          <li className="wa-card flex flex-col p-6"><h3 className="text-lg font-bold leading-snug"><Link href="/play/business-score" className="hover:underline">Business score quiz</Link></h3><p className="wa-muted mt-2 flex-1 text-small">8 questions, a score out of 100 and the three things to fix first.</p><Link href="/play/business-score" className="mt-4 text-small font-semibold text-[#128c7e] hover:underline">Take the quiz →</Link></li>
+          <li className="wa-card flex flex-col p-6"><h3 className="text-lg font-bold leading-snug"><Link href="/play/spin-the-wheel" className="hover:underline">Spin the wheel</Link></h3><p className="wa-muted mt-2 flex-1 text-small">Win a free WhatsApp check, Google profile check, festival post or marketing call.</p><Link href="/play/spin-the-wheel" className="mt-4 text-small font-semibold text-[#128c7e] hover:underline">Spin now →</Link></li>
+        </ul>
       </section>
     </PublicShell>
   );

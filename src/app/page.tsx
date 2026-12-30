@@ -182,6 +182,19 @@ export default async function Landing({ searchParams }: { searchParams: Promise<
           </div>
         </section>
 
+        <section aria-labelledby="play-title" className="mx-auto max-w-6xl px-4 pt-12">
+          <div data-reveal className="wa-card grid gap-6 p-6 sm:p-8 md:grid-cols-[1fr_auto] md:items-center">
+            <div>
+              <h2 id="play-title" className="font-display text-2xl font-bold">Try it: two minutes, free</h2>
+              <p className="wa-muted mt-2 max-w-2xl">Find out how strong your business is online, or spin the wheel and win a free service from our team.</p>
+            </div>
+            <div className="flex flex-wrap gap-3">
+              <Link href="/play/business-score" className="wa-btn hero-cta">Take the business score quiz</Link>
+              <Link href="/play/spin-the-wheel" className="wa-btn wa-btn-ghost">Spin the wheel</Link>
+            </div>
+          </div>
+        </section>
+
         {content.services.length ? (
           <section id="services" aria-labelledby="services-title" className="mx-auto max-w-6xl px-4 py-14">
             <h2 id="services-title" data-reveal className="text-center font-display text-3xl font-bold sm:text-4xl">What we do for you</h2>

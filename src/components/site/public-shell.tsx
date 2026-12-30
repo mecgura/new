@@ -33,6 +33,8 @@ export function PublicShell({ children }: { children: React.ReactNode }) {
             <Link href="/" className="hover:underline">Home</Link>
             <Link href="/blog" className="hover:underline">Blog</Link>
             <Link href="/tools" className="hover:underline">Free tools</Link>
+            <Link href="/play/business-score" className="hover:underline">Score quiz</Link>
+            <Link href="/play/spin-the-wheel" className="hover:underline">Spin the wheel</Link>
             <Link href="/whatsapp-automation" className="hover:underline">By industry</Link>
             <Link href="/about" className="hover:underline">About</Link>
             <Link href="/refer" className="hover:underline">Refer</Link>

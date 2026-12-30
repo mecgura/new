@@ -4,7 +4,7 @@ export const STAGES = ["new", "contacted", "demo", "proposal", "won", "lost"] as
 export type Stage = (typeof STAGES)[number];
 export const STAGE_LABELS: Record<Stage, string> = { new: "New", contacted: "Contacted", demo: "Demo", proposal: "Proposal", won: "Won", lost: "Lost" };
 
-export const SOURCES = ["website_chat", "website_form", "whatsapp", "demo_click", "festival", "referral", "maps", "manual"] as const;
+export const SOURCES = ["website_chat", "website_form", "whatsapp", "demo_click", "festival", "referral", "maps", "manual", "website_game"] as const;
 export type Source = (typeof SOURCES)[number];
 export const SOURCE_LABELS: Record<Source, string> = {
   website_chat: "Website chat",
@@ -15,6 +15,7 @@ export const SOURCE_LABELS: Record<Source, string> = {
   referral: "Client referral",
   maps: "Google Maps search",
   manual: "Added by hand",
+  website_game: "Website game or quiz",
 };
 
 /** A ready WhatsApp message for the next step, so following up takes one tap. */
