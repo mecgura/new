@@ -10,6 +10,7 @@ import { BLOG_STARTERS } from "./blog-starters";
 import { BLOG_STARTERS_HINGLISH } from "./blog-starters-hinglish";
 import { BLOG_STARTERS_ONEPOST } from "./blog-starters-onepost";
 import { BLOG_STARTERS_AI_SEARCH } from "./blog-starters-aisearch";
+import { BLOG_STARTERS_CYBER } from "./blog-starters-cyber";
 
 const dbUrl = process.env.DATABASE_URL ?? "file:./dev.db";
 const adapter = dbUrl.startsWith("postgres")
@@ -49,6 +50,7 @@ async function main() {
   await seedBlogStartersHinglish();
   await seedBlogOnePost();
   await seedBlogAiSearch();
+  await seedBlogCyber();
   await enableOnePostForMecgura();
   await fixHinglishItalics();
   await backfillClientDefaults();
@@ -143,6 +145,20 @@ async function seedBlogAiSearch() {
   }
   await db.siteSetting.create({ data: { key, value: new Date().toISOString() } });
   console.log("Published " + added + " AI search blog article(s).");
+}
+
+/** One time: three cyber security articles for small businesses (existing slugs are skipped; admins can edit or delete them). */
+async function seedBlogCyber() {
+  const key = "migration:blog_cyber_security_2026_12";
+  if (await db.siteSetting.findUnique({ where: { key } })) return;
+  let added = 0;
+  for (const s of BLOG_STARTERS_CYBER) {
+    if (await db.blogPost.findUnique({ where: { slug: s.slug } })) continue;
+    await db.blogPost.create({ data: { ...s, status: "published", publishedAt: new Date() } });
+    added++;
+  }
+  await db.siteSetting.create({ data: { key, value: new Date().toISOString() } });
+  console.log("Published " + added + " cyber security blog article(s).");
 }
 
 /** One time: the Hinglish starter articles (same rules as the English ones: existing slugs are skipped; admins can edit or delete them). */

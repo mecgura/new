@@ -8,6 +8,7 @@ import { getPublished } from "@/services/site/blog";
 import sitemap from "@/app/sitemap";
 import { BLOG_STARTERS } from "../../prisma/blog-starters";
 import { BLOG_STARTERS_AI_SEARCH } from "../../prisma/blog-starters-aisearch";
+import { BLOG_STARTERS_CYBER } from "../../prisma/blog-starters-cyber";
 
 const words = (n: number) => Array.from({ length: n }, (_, i) => `word${i}`).join(" ");
 
@@ -53,6 +54,23 @@ describe("AI search article", () => {
       expect(html).not.toMatch(/<script|<img|javascript:/);
       expect(headings.filter((h) => h.level === 2).length).toBeGreaterThanOrEqual(5);
       expect(html).toContain('href="/blog/google-reviews-whatsapp-se-kaise-badhayein"');
+    }
+  });
+});
+
+describe("cyber security articles", () => {
+  it("fit the editor limits, have unique slugs, only link to pages that exist and render without raw HTML", () => {
+    expect(BLOG_STARTERS_CYBER).toHaveLength(3);
+    expect(new Set(BLOG_STARTERS_CYBER.map((s) => s.slug)).size).toBe(3);
+    for (const s of BLOG_STARTERS_CYBER) {
+      expect(s.title.length).toBeLessThanOrEqual(120);
+      expect(s.excerpt.length).toBeLessThanOrEqual(160);
+      expect(s.slug).toMatch(/^[a-z0-9-]{1,80}$/);
+      expect(s.body.trim().split(/\s+/).length).toBeGreaterThanOrEqual(450);
+      const { html, headings } = renderMarkdown(s.body);
+      expect(html).not.toMatch(/<script|<img|javascript:/);
+      expect(headings.filter((h) => h.level === 2).length).toBeGreaterThanOrEqual(4);
+      for (const m of s.body.matchAll(/\]\((\/blog\/[a-z0-9-]+)\)/g)) expect(BLOG_STARTERS_CYBER.map((x) => `/blog/${x.slug}`)).toContain(m[1]);
     }
   });
 });
